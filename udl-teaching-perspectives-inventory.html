@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UDL Teaching Perspectives Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --paper:#F6F2EA;
+    --paper-raised:#FFFFFF;
+    --ink:#2A2622;
+    --ink-soft:#6B645C;
+    --ink-faint:#9C948A;
+    --line:#DDD5C7;
+
+    --eng:#C25B2E;     /* engagement: coral/terracotta */
+    --eng-tint:#F3E2D6;
+    --eng-deep:#7A3618;
+
+    --rep:#1E7A6B;     /* representation: teal */
+    --rep-tint:#DCEAE6;
+    --rep-deep:#114E44;
+
+    --act:#2C4A7C;     /* action & expression: indigo/blue */
+    --act-tint:#DDE4EF;
+    --act-deep:#19304F;
+
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:760px;
+    margin:0 auto;
+    padding:48px 24px 80px;
+  }
+
+  .eyebrow{
+    font-family:var(--sans);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:34px;
+    line-height:1.15;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  h3{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:18px;
+    margin:0 0 6px;
+  }
+  p{ margin:0 0 16px; color:var(--ink); }
+  .lede{ font-size:16px; color:var(--ink-soft); max-width:560px; }
+
+  .btn{
+    font-family:var(--sans);
+    font-size:14px;
+    font-weight:600;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:12px 22px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:hover{ opacity:0.85; }
+  .btn:active{ transform:scale(0.98); }
+  .btn:focus-visible{ outline:2px solid var(--act); outline-offset:2px; }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:rgba(0,0,0,0.03); opacity:1; }
+  .btn[disabled]{ opacity:0.35; cursor:not-allowed; }
+
+  .row-between{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+
+  /* ---------- landing ---------- */
+  .principles-strip{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    margin:28px 0 36px;
+  }
+  .principle-chip{
+    background:var(--paper-raised);
+    padding:18px 16px;
+  }
+  .principle-chip .label{
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .principle-chip .desc{ font-size:13px; color:var(--ink-soft); }
+  .chip-eng .label{ color:var(--eng-deep); }
+  .chip-rep .label{ color:var(--rep-deep); }
+  .chip-act .label{ color:var(--act-deep); }
+
+  .meta-line{ font-size:13px; color:var(--ink-faint); margin-top:28px; }
+
+  /* ---------- survey ---------- */
+  .progress-track{
+    height:3px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:8px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--ink);
+    transition:width .3s ease;
+  }
+  .progress-label{
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-bottom:32px;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  .guideline-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:32px;
+    margin-bottom:28px;
+  }
+  .guideline-eyebrow{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .ge-eng{ color:var(--eng-deep); }
+  .ge-rep{ color:var(--rep-deep); }
+  .ge-act{ color:var(--act-deep); }
+
+  .item{
+    padding:22px 0;
+    border-top:1px solid var(--line);
+  }
+  .item:first-of-type{ border-top:none; padding-top:6px; }
+  .item-text{
+    font-size:16px;
+    color:var(--ink);
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+
+  .scale{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  .scale-opt{
+    position:relative;
+  }
+  .scale-opt input{
+    position:absolute;
+    opacity:0;
+    width:100%;
+    height:100%;
+    margin:0;
+    cursor:pointer;
+  }
+  .scale-opt label{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    padding:10px 4px 8px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    cursor:pointer;
+    transition:border-color .12s ease, background .12s ease;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    line-height:1.2;
+  }
+  .scale-opt .dot{
+    width:16px; height:16px;
+    border-radius:50%;
+    border:1.5px solid var(--ink-faint);
+    background:transparent;
+    transition:all .12s ease;
+  }
+  .scale-opt input:checked + label{
+    border-color:var(--ink);
+    background:rgba(0,0,0,0.035);
+  }
+  .scale-opt input:checked + label .dot{
+    background:var(--ink);
+    border-color:var(--ink);
+  }
+  .scale-opt input:focus-visible + label{
+    outline:2px solid var(--act);
+    outline-offset:2px;
+  }
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:8px;
+  }
+  .nav-hint{ font-size:13px; color:var(--ink-faint); }
+
+  /* ---------- report ---------- */
+  .report-header{
+    text-align:left;
+    margin-bottom:8px;
+  }
+  .principle-block{
+    margin:40px 0 36px;
+  }
+  .principle-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:4px;
+  }
+  .principle-name{
+    font-family:var(--serif);
+    font-size:21px;
+    font-weight:600;
+  }
+  .principle-score{
+    font-family:var(--sans);
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .band-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:3px 9px;
+    border-radius:3px;
+    margin-bottom:14px;
+  }
+
+  .bar-chart-wrap{ position:relative; width:100%; margin:18px 0 22px; }
+
+  .narrative{ font-size:15px; color:var(--ink); margin-bottom:14px; }
+
+  .strategy{
+    background:var(--paper);
+    border-left:3px solid var(--line);
+    padding:12px 16px;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+    border-radius:0 3px 3px 0;
+  }
+  .strategy strong{ color:var(--ink); font-weight:600; }
+
+  .sub-detail{
+    margin-top:18px;
+    display:grid;
+    gap:10px;
+  }
+  .sub-row{
+    display:grid;
+    grid-template-columns:170px 1fr 48px;
+    align-items:center;
+    gap:12px;
+    font-size:13px;
+  }
+  .sub-row .sub-label{ color:var(--ink-soft); }
+  .sub-track{
+    height:8px;
+    background:var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .sub-fill{ height:100%; border-radius:4px; }
+  .sub-val{ text-align:right; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+
+  .overview-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px 32px;
+    margin:28px 0 8px;
+  }
+  .overview-row{
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    padding:14px 0;
+    border-top:1px solid var(--line);
+  }
+  .overview-row:first-child{ border-top:none; }
+  .overview-tag-label{ font-size:13px; color:var(--ink-faint); }
+  .overview-tag-value{ font-family:var(--serif); font-size:17px; font-weight:600; }
+
+  .footer-actions{
+    display:flex;
+    gap:12px;
+    margin-top:36px;
+    flex-wrap:wrap;
+  }
+
+  .disclaimer{
+    font-size:12.5px;
+    color:var(--ink-faint);
+    border-top:1px solid var(--line);
+    padding-top:18px;
+    margin-top:40px;
+  }
+
+  @media (max-width:560px){
+    #app{ padding:32px 16px 64px; }
+    h1{ font-size:27px; }
+    .principles-strip{ grid-template-columns:1fr; }
+    .guideline-card{ padding:22px 18px; }
+    .scale{ grid-template-columns:repeat(5,1fr); gap:4px; }
+    .scale-opt label{ font-size:9.5px; padding:8px 2px 6px; }
+    .sub-row{ grid-template-columns:110px 1fr 40px; gap:8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   CONTENT MODEL
+   ============================================================ */
+
+const SCALE_LABELS = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+
+const PRINCIPLES = {
+  engagement: {
+    key:"engagement",
+    name:"Engagement",
+    short:"Engagement",
+    subtitle:"The why of learning",
+    color:"var(--eng)", tint:"var(--eng-tint)", deep:"var(--eng-deep)",
+    chartColor:"#C25B2E",
+    blurb:"How you spark and sustain student motivation, effort, and self-direction.",
+    guidelines:["recruitingInterest","sustainingEffort","selfRegulation"]
+  },
+  representation: {
+    key:"representation",
+    name:"Representation",
+    short:"Representation",
+    subtitle:"The what of learning",
+    color:"var(--rep)", tint:"var(--rep-tint)", deep:"var(--rep-deep)",
+    chartColor:"#1E7A6B",
+    blurb:"How you present content so it's perceivable, comprehensible, and clear across different learners.",
+    guidelines:["perception","languageSymbols","comprehension"]
+  },
+  action: {
+    key:"action",
+    name:"Action & Expression",
+    short:"Action & Expression",
+    subtitle:"The how of learning",
+    color:"var(--act)", tint:"var(--act-tint)", deep:"var(--act-deep)",
+    chartColor:"#2C4A7C",
+    blurb:"How students physically engage, demonstrate learning, and manage their own work.",
+    guidelines:["physicalAction","expressionCommunication","executiveFunction"]
+  }
+};
+
+const GUIDELINES = {
+  recruitingInterest:{
+    name:"Recruiting interest", principle:"engagement",
+    items:[
+      {t:"I regularly let students choose between different topics, texts, or formats for an assignment.", rev:false},
+      {t:"I connect course content to issues or contexts that are personally relevant to my students' lives or career goals.", rev:false},
+      {t:"My courses look much the same every semester regardless of who is in the room.", rev:true},
+      {t:"I build in moments of novelty, surprise, or play during class, not just at the start of a unit.", rev:false}
+    ]
+  },
+  sustainingEffort:{
+    name:"Sustaining effort & persistence", principle:"engagement",
+    items:[
+      {t:"I break large projects into smaller milestones with feedback along the way, rather than one final deadline.", rev:false},
+      {t:"I vary the level of challenge or support available within an activity so students can find their own stretch.", rev:false},
+      {t:"When students struggle, I treat it as information about the task design, not just about the student.", rev:false},
+      {t:"Group work in my courses has clear shared goals and defined roles, not just \u201Cwork together.\u201D", rev:false}
+    ]
+  },
+  selfRegulation:{
+    name:"Self-regulation", principle:"engagement",
+    items:[
+      {t:"I explicitly teach students how to set goals or monitor their own progress in my course.", rev:false},
+      {t:"I give students chances to reflect on what's working in their own learning process, not just on the content.", rev:false},
+      {t:"Coping with frustration or setbacks is something students are expected to figure out on their own.", rev:true},
+      {t:"I model my own thinking or self-correction in front of students (for example, \u201Clet me reconsider that\u201D).", rev:false}
+    ]
+  },
+  perception:{
+    name:"Perception", principle:"representation",
+    items:[
+      {t:"I present key information in more than one format (spoken, written, visual) as a default, not an accommodation.", rev:false},
+      {t:"My slides and materials are designed with attention to contrast, font size, and clutter.", rev:false},
+      {t:"If a student needs material in another format, that's something they'd have to request individually.", rev:true},
+      {t:"I caption or transcribe video and audio content I use in teaching.", rev:false}
+    ]
+  },
+  languageSymbols:{
+    name:"Language & symbols", principle:"representation",
+    items:[
+      {t:"I pre-teach or flag discipline-specific vocabulary and notation before relying on it.", rev:false},
+      {t:"I offer more than one way to clarify meaning \u2014 definitions, examples, visuals, translation tools \u2014 rather than re-explaining the same way twice.", rev:false},
+      {t:"I assume students share a common cultural or linguistic frame of reference with me.", rev:true},
+      {t:"I check that symbols, abbreviations, or jargon in my materials are explained somewhere accessible.", rev:false}
+    ]
+  },
+  comprehension:{
+    name:"Comprehension", principle:"representation",
+    items:[
+      {t:"I activate students' prior knowledge before introducing new content.", rev:false},
+      {t:"I explicitly point out the big ideas or patterns in a topic rather than leaving students to infer them.", rev:false},
+      {t:"I give students tools \u2014 organizers, models, checklists \u2014 to help structure how they process new information.", rev:false},
+      {t:"Once I've covered material in class, comprehension support becomes the student's responsibility.", rev:true}
+    ]
+  },
+  physicalAction:{
+    name:"Physical action", principle:"action",
+    items:[
+      {t:"Students in my course have more than one way to physically interact with materials or technology (typing, speaking, touch).", rev:false},
+      {t:"My assessments don't assume a single physical means of response, such as handwriting under time pressure.", rev:false},
+      {t:"I've thought about whether my classroom activities assume a particular physical ability without needing to.", rev:false}
+    ]
+  },
+  expressionCommunication:{
+    name:"Expression & communication", principle:"action",
+    items:[
+      {t:"Students can demonstrate mastery through more than one format \u2014 written, oral, visual, project-based.", rev:false},
+      {t:"I provide models, exemplars, or rubrics so students understand what strong work looks like before they attempt it.", rev:false},
+      {t:"A written exam or essay is the fairest way to assess most learning in my course.", rev:true},
+      {t:"I scaffold the tools or technology students need to produce their work, rather than assuming fluency.", rev:false}
+    ]
+  },
+  executiveFunction:{
+    name:"Executive function", principle:"action",
+    items:[
+      {t:"I help students break long-term assignments into a concrete plan, not just a due date.", rev:false},
+      {t:"I provide checklists, templates, or planning tools for complex tasks.", rev:false},
+      {t:"Students get explicit practice with self-assessment before final submission \u2014 for example, draft, checklist, peer review.", rev:false},
+      {t:"Organizing their own workload and time is something I expect students to already know how to do.", rev:true}
+    ]
+  }
+};
+
+const GUIDELINE_ORDER = ["recruitingInterest","sustainingEffort","selfRegulation","perception","languageSymbols","comprehension","physicalAction","expressionCommunication","executiveFunction"];
+
+const BANDS = [
+  {max:2.4, label:"Emerging emphasis", cls:"emerging"},
+  {max:3.4, label:"Developing emphasis", cls:"developing"},
+  {max:4.2, label:"Established emphasis", cls:"established"},
+  {max:5.01, label:"Strong emphasis", cls:"strong"}
+];
+function bandFor(score){ return BANDS.find(b=>score<=b.max); }
+
+const NARRATIVES = {
+  engagement:{
+    strong:"Engagement is currently the strongest part of your profile. You're likely already building in choice, relevance, and structures that support persistence and self-direction \u2014 the work now is keeping these intentional as courses evolve.",
+    established:"You show a solid, consistent pattern of motivating and sustaining student effort. There's room to make these practices more deliberate or visible to students, so they recognize the design rather than just experiencing it.",
+    developing:"Engagement strategies show up sometimes but inconsistently. Small, repeatable structures \u2014 not one-off activities \u2014 tend to move this score most.",
+    emerging:"Engagement isn't yet a deliberate design lever in your course \u2014 likely more implicit than planned. This is often the highest-leverage place to start, since small changes here tend to be visible to students quickly."
+  },
+  representation:{
+    strong:"Representation is a clear strength. You're likely already presenting content through multiple formats and actively designing for clarity, rather than treating that as an afterthought.",
+    established:"You have solid habits around presenting content clearly and in more than one way. Look for the moments where you default back to a single format under time pressure.",
+    developing:"Some multi-format and clarity practices are present, but they're not yet consistent across your course. This is often easiest to build through your existing slides or materials rather than new content.",
+    emerging:"Representation choices currently default to a single format most of the time. Small additions \u2014 a second format here, a captioned video there \u2014 tend to compound quickly."
+  },
+  action:{
+    strong:"Action & Expression is your strongest area. Students likely have real choice in how they engage physically and how they demonstrate learning in your course.",
+    established:"You offer meaningful flexibility in how students act and express their learning. Check whether that flexibility is equally well-supported across every format you offer, not just the default one.",
+    developing:"Some flexibility exists in how students respond or express their learning, but a single default format \u2014 often the written one \u2014 still does most of the work.",
+    emerging:"Right now, students likely have one main way to interact with material and demonstrate mastery. Introducing even one alternative format is often the fastest way to shift this."
+  }
+};
+
+const STRATEGIES = {
+  engagement:{
+    low:["Try offering one small choice point in your next assignment \u2014 of topic, format, or partner \u2014 and notice what changes.","Break your next major deadline into two or three checkpoints with brief feedback at each one."],
+    high:["Audit your course for moments of novelty or student voice beyond week one \u2014 engagement strategies often front-load early and fade.","Make your motivational design visible to students: tell them why an activity is structured the way it is."]
+  },
+  representation:{
+    low:["Pick one lecture and add a second format \u2014 a visual summary or one-page handout \u2014 alongside the spoken delivery.","Run your slides through a quick contrast and clutter check, or ask a colleague to do so."],
+    high:["Check whether your \u201Cbig idea\u201D framing is explicit for every topic, or only the ones you find most important.","Review whether multi-format materials are kept current, not just present from an earlier redesign."]
+  },
+  action:{
+    low:["Offer one alternative submission format on your next assignment \u2014 for example, a recorded explanation instead of a written reflection.","Add a one-page planning template for your next multi-step assignment."],
+    high:["Check whether your rubrics and exemplars are equally clear for every format you offer, not just the default one.","Look for hidden physical assumptions in timed or in-class activities."]
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+let state = {
+  screen:"landing", // landing | survey | report
+  guidelineIndex:0,
+  responses:{} // itemKey -> 1-5
+};
+
+function itemKey(gId, idx){ return gId+"_"+idx; }
+
+function allItemsAnswered(gId){
+  const g = GUIDELINES[gId];
+  return g.items.every((it,idx)=> state.responses[itemKey(gId,idx)] !== undefined);
+}
+
+function computeScores(){
+  const guidelineScores = {};
+  GUIDELINE_ORDER.forEach(gId=>{
+    const g = GUIDELINES[gId];
+    let sum=0;
+    g.items.forEach((it,idx)=>{
+      let v = state.responses[itemKey(gId,idx)];
+      if(it.rev) v = 6 - v;
+      sum += v;
+    });
+    guidelineScores[gId] = sum / g.items.length;
+  });
+  const principleScores = {};
+  Object.values(PRINCIPLES).forEach(p=>{
+    const vals = p.guidelines.map(gId=>guidelineScores[gId]);
+    principleScores[p.key] = vals.reduce((a,b)=>a+b,0)/vals.length;
+  });
+  return {guidelineScores, principleScores};
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+
+const app = document.getElementById("app");
+
+function render(){
+  if(state.screen==="landing") renderLanding();
+  else if(state.screen==="survey") renderSurvey();
+  else renderReport();
+  window.scrollTo({top:0, behavior:"auto"});
+}
+
+function renderLanding(){
+  app.innerHTML = `
+    <p class="eyebrow">For instructors &middot; Red Deer Polytechnic</p>
+    <h1>UDL Teaching Perspectives Inventory</h1>
+    <p class="lede">A short self-assessment of your current teaching practice, organized around the three principles of Universal Design for Learning. Answer based on what you actually do and believe \u2014 not what you think you should say.</p>
+
+    <div class="principles-strip">
+      <div class="principle-chip chip-eng">
+        <div class="label">Engagement</div>
+        <div class="desc">The why of learning</div>
+      </div>
+      <div class="principle-chip chip-rep">
+        <div class="label">Representation</div>
+        <div class="desc">The what of learning</div>
+      </div>
+      <div class="principle-chip chip-act">
+        <div class="label">Action &amp; expression</div>
+        <div class="desc">The how of learning</div>
+      </div>
+    </div>
+
+    <p>You'll work through nine short sections, a few statements each \u2014 about 6\u20138 minutes in total. At the end, you'll get a profile showing where your current practice concentrates, with a couple of concrete next steps for each principle.</p>
+
+    <button class="btn" id="start-btn">Begin the inventory</button>
+
+    <p class="meta-line">Nothing you enter is saved or sent anywhere. Your results exist only in this browser tab \u2014 download or screenshot your report before closing it.</p>
+  `;
+  document.getElementById("start-btn").onclick = ()=>{
+    state.screen="survey";
+    state.guidelineIndex=0;
+    render();
+  };
+}
+
+function renderSurvey(){
+  const gId = GUIDELINE_ORDER[state.guidelineIndex];
+  const g = GUIDELINES[gId];
+  const principle = PRINCIPLES[g.principle];
+  const total = GUIDELINE_ORDER.length;
+  const pct = Math.round((state.guidelineIndex)/total*100);
+  const epClass = g.principle==="engagement"?"ge-eng":g.principle==="representation"?"ge-rep":"ge-act";
+
+  const itemsHtml = g.items.map((it,idx)=>{
+    const key = itemKey(gId,idx);
+    const current = state.responses[key];
+    const optsHtml = [1,2,3,4,5].map(v=>{
+      const checked = current===v ? "checked":"";
+      return `
+        <div class="scale-opt">
+          <input type="radio" name="${key}" id="${key}_${v}" value="${v}" ${checked} data-key="${key}" data-val="${v}">
+          <label for="${key}_${v}">
+            <span class="dot"></span>
+            ${v===1?SCALE_LABELS[0]:v===5?SCALE_LABELS[4]:""}
+          </label>
+        </div>`;
+    }).join("");
+    return `
+      <div class="item">
+        <p class="item-text">${it.t}</p>
+        <div class="scale">${optsHtml}</div>
+      </div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label">
+      <span>Section ${state.guidelineIndex+1} of ${total}</span>
+      <span>${principle.name}</span>
+    </div>
+
+    <div class="guideline-card">
+      <div class="guideline-eyebrow ${epClass}">${principle.name}</div>
+      <h2>${g.name}</h2>
+      <div class="item-list">${itemsHtml}</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="back-btn" ${state.guidelineIndex===0?"disabled":""}>Back</button>
+      <span class="nav-hint" id="nav-hint"></span>
+      <button class="btn" id="next-btn" disabled>${state.guidelineIndex===total-1?"See my profile":"Continue"}</button>
+    </div>
+  `;
+
+  function updateNextState(){
+    const ok = allItemsAnswered(gId);
+    document.getElementById("next-btn").disabled = !ok;
+    document.getElementById("nav-hint").textContent = ok? "" : "Answer each statement to continue";
+  }
+  updateNextState();
+
+  app.querySelectorAll('input[type="radio"]').forEach(inp=>{
+    inp.addEventListener("change", (e)=>{
+      const key = e.target.getAttribute("data-key");
+      const val = parseInt(e.target.getAttribute("data-val"),10);
+      state.responses[key]=val;
+      updateNextState();
+    });
+  });
+
+  document.getElementById("back-btn").onclick = ()=>{
+    if(state.guidelineIndex>0){ state.guidelineIndex--; render(); }
+  };
+  document.getElementById("next-btn").onclick = ()=>{
+    if(state.guidelineIndex<total-1){ state.guidelineIndex++; render(); }
+    else { state.screen="report"; render(); }
+  };
+}
+
+function renderReport(){
+  const {guidelineScores, principleScores} = computeScores();
+
+  const sorted = Object.values(PRINCIPLES).slice().sort((a,b)=>principleScores[b.key]-principleScores[a.key]);
+  const top = sorted[0], bottom = sorted[sorted.length-1];
+
+  const principleBlocks = Object.values(PRINCIPLES).map(p=>{
+    const score = principleScores[p.key];
+    const band = bandFor(score);
+    const narrative = NARRATIVES[p.key][band.cls];
+    const stratLevel = (score < 3.5) ? "low" : "high";
+    const strategies = STRATEGIES[p.key][stratLevel];
+
+    const subRows = p.guidelines.map(gId=>{
+      const g = GUIDELINES[gId];
+      const s = guidelineScores[gId];
+      const widthPct = Math.round((s/5)*100);
+      return `
+        <div class="sub-row">
+          <span class="sub-label">${g.name}</span>
+          <div class="sub-track"><div class="sub-fill" style="width:${widthPct}%; background:${p.chartColor};"></div></div>
+          <span class="sub-val">${s.toFixed(1)}</span>
+        </div>`;
+    }).join("");
+
+    return `
+      <div class="principle-block">
+        <div class="principle-head">
+          <span class="principle-name">${p.name}</span>
+          <span class="principle-score">${score.toFixed(1)} / 5</span>
+        </div>
+        <span class="band-tag" style="background:${p.tint}; color:${p.deep};">${band.label}</span>
+        <p class="narrative">${narrative}</p>
+        ${strategies.map(s=>`<div class="strategy"><strong>Try this \u2014 </strong>${s}</div>`).join("")}
+        <div class="sub-detail">${subRows}</div>
+      </div>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <p class="eyebrow">Your results</p>
+    <h1 class="report-header">Your UDL teaching profile</h1>
+    <p class="lede">This isn't a score to maximize \u2014 every profile reflects real trade-offs in how a course can be designed. It's a snapshot of where your current practice concentrates, and where the most room to grow currently sits.</p>
+
+    <div class="bar-chart-wrap">
+      <canvas id="profileChart" role="img" aria-label="Bar chart comparing your scores across Engagement, Representation, and Action and Expression, each out of 5">
+        Engagement: ${principleScores.engagement.toFixed(1)} of 5.
+        Representation: ${principleScores.representation.toFixed(1)} of 5.
+        Action and Expression: ${principleScores.action.toFixed(1)} of 5.
+      </canvas>
+    </div>
+
+    <div class="overview-card">
+      <div class="overview-row">
+        <span class="overview-tag-label">Strongest emphasis</span>
+        <span class="overview-tag-value" style="color:${top.deep}">${top.name}</span>
+      </div>
+      <div class="overview-row">
+        <span class="overview-tag-label">Most room to grow</span>
+        <span class="overview-tag-value" style="color:${bottom.deep}">${bottom.name}</span>
+      </div>
+    </div>
+
+    ${principleBlocks}
+
+    <div class="footer-actions">
+      <button class="btn" id="download-btn">Download report</button>
+      <button class="btn btn-ghost" id="restart-btn">Start over</button>
+    </div>
+
+    <p class="disclaimer">This inventory is a reflective tool, not a validated diagnostic instrument. It's designed to prompt thinking about your own teaching, not to compare instructors against one another. Built for Red Deer Polytechnic, adapted from the structure of the Teaching Perspectives Inventory (Pratt &amp; Collins) and the UDL Guidelines (CAST).</p>
+  `;
+
+  renderChart(principleScores);
+
+  document.getElementById("restart-btn").onclick = ()=>{
+    state = {screen:"landing", guidelineIndex:0, responses:{}};
+    render();
+  };
+  document.getElementById("download-btn").onclick = downloadReport;
+}
+
+function renderChart(principleScores){
+  const ctx = document.getElementById("profileChart");
+  const labels = Object.values(PRINCIPLES).map(p=>p.short);
+  const data = Object.values(PRINCIPLES).map(p=>principleScores[p.key]);
+  const colors = Object.values(PRINCIPLES).map(p=>p.chartColor);
+
+  new Chart(ctx, {
+    type:"bar",
+    data:{
+      labels,
+      datasets:[{
+        data,
+        backgroundColor:colors,
+        borderRadius:3,
+        maxBarThickness:90
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      indexAxis:"x",
+      scales:{
+        y:{ min:0, max:5, ticks:{ stepSize:1, color:"#9C948A" }, grid:{ color:"#DDD5C7" } },
+        x:{ ticks:{ color:"#2A2622", font:{ family:"Inter", size:13, weight:500 } }, grid:{ display:false } }
+      },
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(c)=> c.parsed.y.toFixed(1)+" / 5" } } }
+    }
+  });
+  ctx.parentElement.style.height = "260px";
+}
+
+function downloadReport(){
+  const {guidelineScores, principleScores} = computeScores();
+  const lines = [];
+  lines.push("UDL TEACHING PERSPECTIVES INVENTORY \u2014 RESULTS");
+  lines.push("Generated " + new Date().toLocaleDateString());
+  lines.push("");
+  Object.values(PRINCIPLES).forEach(p=>{
+    const score = principleScores[p.key];
+    const band = bandFor(score);
+    lines.push(p.name.toUpperCase() + ": " + score.toFixed(1) + " / 5 \u2014 " + band.label);
+    p.guidelines.forEach(gId=>{
+      lines.push("  - " + GUIDELINES[gId].name + ": " + guidelineScores[gId].toFixed(1) + " / 5");
+    });
+    lines.push("  " + NARRATIVES[p.key][band.cls]);
+    const stratLevel = (score < 3.5) ? "low" : "high";
+    STRATEGIES[p.key][stratLevel].forEach(s=> lines.push("  Try this: " + s));
+    lines.push("");
+  });
+  lines.push("This inventory is a reflective tool, not a validated diagnostic instrument.");
+
+  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "udl-teaching-profile.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
